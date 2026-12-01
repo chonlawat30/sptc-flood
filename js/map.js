@@ -17,22 +17,29 @@ const FloodMap = (() => {
 
   const classify = (v, br) => { if (!(v > 0)) return -1; let k = 0; for (let i = 0; i < br.length; i++) if (v >= br[i]) k = i; return k; };
 
+  const FILL_OPACITY = 0.7;      // โปร่งพอให้เห็นถนน แม่น้ำ และภูมิประเทศด้านล่าง
+  const BORDER = '#ffffff';
+
   function init(provinces) {
-    map = L.map('leafletMap', { zoomSnap: .25, minZoom: 5, maxZoom: 9, scrollWheelZoom: false, attributionControl: true });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+    map = L.map('leafletMap', { zoomSnap: .25, minZoom: 5, maxZoom: 10, scrollWheelZoom: false, attributionControl: true });
+    // พื้นหลัง: แผนที่ประเทศไทย (OpenStreetMap / CARTO) แบบเดียว
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
       attribution: '&copy; OpenStreetMap &copy; CARTO | ขอบเขตจังหวัด: OpenGISData-Thailand', subdomains: 'abcd'
     }).addTo(map);
+
     const fc = { type: 'FeatureCollection', features: provinces.map(p => ({
       type: 'Feature', geometry: typeof p.geom === 'string' ? JSON.parse(p.geom) : p.geom,
       properties: { name: p.name_th, en: p.name_en, region: p.region } })) };
-    layer = L.geoJSON(fc, { style: () => ({ weight: .8, color: '#ffffff', fillOpacity: .95, fillColor: NODATA }), onEachFeature }).addTo(map);
-    map.fitBounds(layer.getBounds(), { padding: [10, 10] });
+    layer = L.geoJSON(fc, { style: () => ({ weight: 1, color: BORDER, fillOpacity: FILL_OPACITY, fillColor: NODATA }), onEachFeature }).addTo(map);
+    const bounds = layer.getBounds();
+    map.fitBounds(bounds, { padding: [10, 10] });
+    map.setMaxBounds(bounds.pad(0.6));
   }
 
   function onEachFeature(f, lyr) {
     lyr.on({
-      mouseover: (e) => { e.target.setStyle({ weight: 2.5, color: '#14213d' }); e.target.bringToFront(); },
-      mouseout:  (e) => { e.target.setStyle({ weight: .8, color: '#ffffff' }); },
+      mouseover: (e) => { e.target.setStyle({ weight: 3, color: '#14213d', fillOpacity: 0.8 }); e.target.bringToFront(); },
+      mouseout:  (e) => { e.target.setStyle({ weight: 1, color: BORDER, fillOpacity: FILL_OPACITY }); },
       click:     () => state.onSelect && state.onSelect(f.properties.name)
     });
   }
@@ -51,7 +58,7 @@ const FloodMap = (() => {
     });
     const th = (v) => v >= 1e6 ? (v / 1e6) + ' ล้าน' : v >= 1e5 ? (v / 1e5) + ' แสน' : v >= 1e4 ? (v / 1e4) + ' หมื่น' : U.fmt(v);
     U.el('mapLegend').innerHTML = LEVELS.map((lv, i) =>
-      `<li><i style="background:${COLORS[i]}"></i><span><b>${lv}</b> · ${i < br.length - 1 ? `${th(br[i])} – ${th(br[i + 1])}` : `≥ ${th(br[i])}`} คน</span><span class="cnt">${counts[i]} จ.</span></li>`).reverse().join('')
+      `<li><i style="background:${COLORS[i]};opacity:${FILL_OPACITY}"></i><span><b>${lv}</b> · ${i < br.length - 1 ? `${th(br[i])} – ${th(br[i + 1])}` : `≥ ${th(br[i])}`} คน</span><span class="cnt">${counts[i]} จ.</span></li>`).reverse().join('')
       + `<li><i style="background:${NODATA}"></i><span>ไม่มีผู้ได้รับผลกระทบ / ไม่มีบันทึก</span><span class="cnt">${none} จ.</span></li>`;
   }
 

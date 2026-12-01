@@ -1,6 +1,6 @@
 -- =====================================================================
 --  Thailand Flood Risk Dashboard 2562–2568  |  Supabase schema
---  รันไฟล์นี้ก่อน แล้วตามด้วย 02_seed_provinces.sql และ 03_seed_data.sql
+--  ลำดับการรัน: 01_schema → 02_seed_provinces → 03_seed_data → 04_improve_relations
 --  (ทุกไฟล์รันซ้ำได้: drop แล้วสร้างใหม่)
 -- =====================================================================
 
@@ -9,6 +9,7 @@ drop view  if exists public.v_chronic_hotspots  cascade;
 drop view  if exists public.v_province_year_map cascade;
 drop view  if exists public.v_province_cumulative cascade;
 drop view  if exists public.v_yearly_summary    cascade;
+drop table if exists public.recommendation_provinces cascade;
 drop table if exists public.recommendations     cascade;
 drop table if exists public.data_quality_flags  cascade;
 drop table if exists public.source_files        cascade;

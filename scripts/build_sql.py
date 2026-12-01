@@ -38,7 +38,8 @@ fl = pd.read_csv(os.path.join(P, 'data_quality_flags.csv'), encoding='utf-8-sig'
 recs = json.load(open(os.path.join(ROOT, 'scripts', 'recommendations.json'), encoding='utf-8'))
 
 out = ['-- 03: Master Dataset + ข้อมูลกำกับ (สร้างอัตโนมัติจาก scripts/build_sql.py)',
-       'truncate public.flood_master, public.source_files, public.data_quality_flags, public.recommendations restart identity;']
+       'truncate public.flood_master, public.source_files, public.data_quality_flags, public.recommendations restart identity cascade;',
+       '-- ลำดับสำคัญ: source_files ก่อน flood_master (FK ปีจากไฟล์ 04) · หลังรันไฟล์นี้ใหม่ ให้รัน 04_improve_relations.sql ซ้ำเพื่อเติมตารางเชื่อม']
 
 
 def ins(table, df):
@@ -47,8 +48,8 @@ def ins(table, df):
     return f"insert into public.{table} ({','.join(cols)}) values\n" + ',\n'.join(rows) + ';'
 
 
-out.append(ins('flood_master', m))
 out.append(ins('source_files', rec))
+out.append(ins('flood_master', m))
 out.append(ins('data_quality_flags', fl))
 out.append(ins('recommendations', pd.DataFrame(recs)))
 out.append(f'-- ตรวจสอบ: ควรได้ {len(m)} แถวใน flood_master')
