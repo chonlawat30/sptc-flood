@@ -36,12 +36,11 @@
     </div>
     <nav class="tabs wrap" aria-label="เมนูส่วนต่าง ๆ">
       <a href="#overview">ภาพรวม</a>
+      <a href="#map">แผนที่เสี่ยงภัย</a>
       <a href="#trend">แนวโน้ม 7 ปี</a>
       <a href="#compare">เปรียบเทียบรายปี</a>
       <a href="#hotspot">จังหวัดเสี่ยงซ้ำซาก</a>
-      <a href="#map">แผนที่เสี่ยงภัย</a>
       <a href="#eda">สำรวจข้อมูล</a>
-      <a href="#quality">คุณภาพข้อมูล</a>
       <a href="#recommend">ข้อเสนอแนะ</a>
     </nav>
   </header>
@@ -64,10 +63,31 @@
       <div class="insight-grid" id="insightGrid"></div>
     </section>
 
+    <!-- ============ 5. MAP ============ -->
+    <section id="map" class="section">
+      <div class="section-head">
+        <h2><span class="num">02</span> แผนที่พื้นที่เสี่ยงภัย (Thailand Map)</h2>
+        <p>สีแบ่ง 5 ระดับความรุนแรงตามจำนวนผู้ได้รับผลกระทบ: <b style="color:#2f9e44">ต่ำ</b> → <b style="color:#c99700">ปานกลาง</b> → <b style="color:#e8890c">สูง</b> → <b style="color:#e8590c">สูงมาก</b> → <b style="color:#d62828">วิกฤต</b> · คลิกจังหวัดเพื่อดูรายละเอียด</p>
+      </div>
+      <div class="grid-map">
+        <div class="card map-card">
+          <div class="toolbar" id="yearSwitch"></div>
+          <div id="leafletMap" aria-label="แผนที่ประเทศไทยแสดงระดับผลกระทบรายจังหวัด"></div>
+        </div>
+        <aside class="card side">
+          <h3 class="card-title">ระดับความรุนแรง</h3>
+          <ul class="legend-scale" id="mapLegend"></ul>
+          <div id="provDetail" class="prov-detail">
+            <p class="muted">คลิกที่จังหวัดบนแผนที่เพื่อดูข้อมูลรายปี</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
     <!-- ============ 2. TREND (LINE) ============ -->
     <section id="trend" class="section">
       <div class="section-head">
-        <h2><span class="num">02</span> แนวโน้ม 7 ปี (Line Chart)</h2>
+        <h2><span class="num">03</span> แนวโน้ม 7 ปี (Line Chart)</h2>
         <p>แยกกราฟตามหน่วยวัด เพื่อไม่ให้ตัวเลขต่างสเกลบดบังกัน · จุดที่มีป้ายคือปีสูงสุด</p>
       </div>
       <div class="grid-2">
@@ -81,7 +101,7 @@
     <!-- ============ 3. COMPARE (COLUMN) ============ -->
     <section id="compare" class="section">
       <div class="section-head">
-        <h2><span class="num">03</span> เปรียบเทียบความเสียหายรายปี (Column Chart)</h2>
+        <h2><span class="num">04</span> เปรียบเทียบความเสียหายรายปี (Column Chart)</h2>
         <p>แท่งซ้อนตามภูมิภาค เลือกตัวชี้วัดได้ – เห็นทั้งขนาดความเสียหายและการย้ายศูนย์กลางของภัย</p>
       </div>
       <div class="card">
@@ -99,7 +119,7 @@
     <!-- ============ 4. HOTSPOT (BAR) ============ -->
     <section id="hotspot" class="section">
       <div class="section-head">
-        <h2><span class="num">04</span> จังหวัดเสี่ยงซ้ำซาก (Chronic Flood Hotspot)</h2>
+        <h2><span class="num">05</span> จังหวัดเสี่ยงซ้ำซาก (Chronic Flood Hotspot)</h2>
         <p>10 จังหวัดที่มีผู้ได้รับผลกระทบสะสมสูงสุด และจังหวัดที่เกิดอุทกภัยครบทั้ง 7 ปี</p>
       </div>
       <div class="grid-hot">
@@ -119,27 +139,6 @@
         <h3 class="card-title">Heatmap: ผู้ได้รับผลกระทบรายปีของ 15 จังหวัดสะสมสูงสุด</h3>
         <p class="muted small">สีเข้ม = ผู้ได้รับผลกระทบมาก · ช่อง “–” = ปีนั้นไม่มีบันทึกอุทกภัย · ชี้ที่ช่องเพื่อดูตัวเลข</p>
         <div class="table-scroll"><table class="heat" id="heatTable"></table></div>
-      </div>
-    </section>
-
-    <!-- ============ 5. MAP ============ -->
-    <section id="map" class="section">
-      <div class="section-head">
-        <h2><span class="num">05</span> แผนที่พื้นที่เสี่ยงภัย (Thailand Map)</h2>
-        <p>เฉดสีแบ่ง 5 ระดับความรุนแรงตามจำนวนผู้ได้รับผลกระทบ · คลิกจังหวัดเพื่อดูรายละเอียด</p>
-      </div>
-      <div class="grid-map">
-        <div class="card map-card">
-          <div class="toolbar" id="yearSwitch"></div>
-          <div id="leafletMap" aria-label="แผนที่ประเทศไทยแสดงระดับผลกระทบรายจังหวัด"></div>
-        </div>
-        <aside class="card side">
-          <h3 class="card-title">ระดับความรุนแรง</h3>
-          <ul class="legend-scale" id="mapLegend"></ul>
-          <div id="provDetail" class="prov-detail">
-            <p class="muted">คลิกที่จังหวัดบนแผนที่เพื่อดูข้อมูลรายปี</p>
-          </div>
-        </aside>
       </div>
     </section>
 
@@ -181,48 +180,10 @@
       </div>
     </section>
 
-    <!-- ============ 7. QUALITY ============ -->
-    <section id="quality" class="section">
-      <div class="section-head">
-        <h2><span class="num">07</span> การเตรียมและคุณภาพข้อมูล</h2>
-        <p>ต้นทาง 7 ไฟล์มีโครงสร้างและความละเอียดต่างกัน – ปรับเป็น Master Dataset 6 คอลัมน์ และกระทบยอดกับยอดรวมในไฟล์ทุกปี</p>
-      </div>
-      <div class="card">
-        <h3 class="card-title">ขั้นตอนการเตรียมข้อมูล</h3>
-        <ol class="steps">
-          <li><b>สำรวจโครงสร้าง</b> แต่ละไฟล์: ชีตที่ใช้ แถวหัวตาราง (1–2 ชั้น) และระดับความละเอียด (จังหวัด / อำเภอ / ตำบล / หมู่บ้าน)</li>
-          <li><b>สกัด 6 คอลัมน์มาตรฐาน</b>: ปี พ.ศ. · จังหวัด · ผู้ได้รับผลกระทบ (คน) · (ครัวเรือน) · ผู้เสียชีวิต · พื้นที่เกษตรเสียหาย (ไร่) โดยปี 2562–2565 คำนวณ <code>นาข้าว + พืชสวน + พืชไร่</code> ส่วนปี 2566–2568 ใช้คอลัมน์ “ด้านการเกษตร (ไร่)”</li>
-          <li><b>ลบแถวที่ไม่ใช่ข้อมูลจริง</b>: แถวรวมรายจังหวัด (“… รวม”), แถวรวมรายภาค, แถวรวมทั้งประเทศ และหมายเหตุท้ายตาราง เพื่อป้องกันการนับซ้ำ (ปี 2565 แถวรวมแทรกอยู่ระหว่างข้อมูล จึงตรวจจากคอลัมน์อำเภอที่เป็นตัวเลขและไม่มีวันที่)</li>
-          <li><b>ทำความสะอาดชื่อจังหวัด</b>: ตัดช่องว่างหน้า-หลัง ช่องว่างซ้อน อักขระล่องหน (zero-width / NBSP) คำนำหน้า “จังหวัด/จ.” และตรวจเทียบรายชื่อมาตรฐาน 77 จังหวัด (ไม่พบชื่อที่ไม่ตรง)</li>
-          <li><b>แปลงชนิดข้อมูล</b>: ลบเครื่องหมายจุลภาค แปลงเป็นตัวเลข ช่องว่าง = ไม่มีรายงานความเสียหาย → นับเป็น 0 หลังยุบรวม</li>
-          <li><b>ยุบรวม (aggregate) เป็นระดับจังหวัด</b> ด้วยผลรวมตามปี × จังหวัด แล้วต่อ 7 ปีเป็นชุดเดียว (494 แถว) พร้อมตรวจ: ไม่มีคีย์ซ้ำ ไม่มีค่าติดลบ ชื่อจังหวัดอยู่ในรายชื่อมาตรฐาน</li>
-          <li><b>กระทบยอด (reconciliation)</b> กับแถวรวมทั้งประเทศและยอดรายจังหวัดที่ไฟล์ต้นทางพิมพ์ไว้ (ตารางด้านล่าง)</li>
-          <li><b>ติดธงคุณภาพ</b> แทนการแก้ค่า: คงตัวเลขที่หน่วยงานเผยแพร่ไว้ แต่ติดธงกรณีขัดแย้งทางตรรกะ เพื่อให้ผู้ใช้ตีความอย่างระมัดระวัง</li>
-          <li><b>นำเข้าฐานข้อมูล Supabase</b> (PostgreSQL) พร้อม View สรุป และ RLS แบบอ่านอย่างเดียว – เว็บไซต์นี้ดึงทุกตัวเลขจากฐานข้อมูลเท่านั้น</li>
-        </ol>
-      </div>
-      <div class="card">
-        <h3 class="card-title">ผลการกระทบยอดกับไฟล์ต้นทาง</h3>
-        <div class="table-scroll"><table class="data-table compact" id="tblSource"></table></div>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <h3 class="card-title">ธงคุณภาพข้อมูล</h3>
-          <div class="flag-summary" id="flagSummary"></div>
-          <p class="note" id="ntFlag"></p>
-        </div>
-        <div class="card">
-          <h3 class="card-title">รายการที่ติดธง</h3>
-          <div class="toolbar small" id="flagFilter"></div>
-          <div class="table-scroll short"><table class="data-table compact" id="tblFlags"></table></div>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ 8. RECOMMENDATIONS ============ -->
     <section id="recommend" class="section">
       <div class="section-head">
-        <h2><span class="num">08</span> ข้อสรุปและข้อเสนอแนะ</h2>
+        <h2><span class="num">07</span> ข้อสรุปและข้อเสนอแนะ</h2>
         <p>เชื่อมโยงผลวิเคราะห์สู่มาตรการ – จัดลำดับตามพื้นที่และลักษณะภัย</p>
       </div>
       <div class="rec-grid" id="recGrid"></div>

@@ -172,9 +172,11 @@
     const mx = Math.max(1, ...rows.map(o => o.r ? o.r.affected_people : 0));
     U.el('provDetail').innerHTML = `<h4>${U.esc(name)}</h4>
       <div class="tags"><span class="info-pill">${c.region}</span><span class="info-pill">อันดับ ${c.rank_people}/${nProv}</span>
-      <span class="${c.years_flooded === Y.length ? 'warn-pill' : 'ok-pill'}">เกิดภัย ${c.years_flooded}/${Y.length} ปี</span></div>
-      <div class="mini-bars">${rows.map(o => `<div class="row"><span>${o.y}</span><div class="bar"><span style="width:${o.r ? o.r.affected_people / mx * 100 : 0}%"></span></div><span class="v">${o.r ? U.fmt(o.r.affected_people) : 'ไม่มีบันทึก'}</span></div>`).join('')}</div>
-      <p class="small muted" style="margin-top:10px">สะสม: <b>${U.fmt(c.affected_people)}</b> คน · ${U.fmt(c.affected_households)} ครัวเรือน · เสียชีวิต ${U.fmt(c.deaths)} คน · เกษตร ${U.fmt(c.agri_damage_rai)} ไร่</p>`;
+      <span class="${c.years_flooded === Y.length ? 'warn-pill' : 'ok-pill'}">เกิดภัย ${c.years_flooded}/${Y.length} ปี</span>
+      <span class="info-pill" style="background:${FloodMap.colorFor(c.affected_people, 'cum')};color:${FloodMap.inkFor(c.affected_people, 'cum')}">ระดับสะสม: ${FloodMap.levelFor(c.affected_people, 'cum')}</span></div>
+      <div class="mini-bars">${rows.map(o => `<div class="row"><span>${o.y}</span><div class="bar"><span style="width:${o.r ? o.r.affected_people / mx * 100 : 0}%;background:${FloodMap.colorFor(o.r ? o.r.affected_people : 0, 'year')}"></span></div><span class="v">${o.r ? U.fmt(o.r.affected_people) : 'ไม่มีบันทึก'}</span></div>`).join('')}</div>
+      <p class="small muted" style="margin-top:8px">สีแท่ง = ระดับความรุนแรงของปีนั้น</p>
+      <p class="small muted" style="margin-top:4px">สะสม: <b>${U.fmt(c.affected_people)}</b> คน · ${U.fmt(c.affected_households)} ครัวเรือน · เสียชีวิต ${U.fmt(c.deaths)} คน · เกษตร ${U.fmt(c.agri_damage_rai)} ไร่</p>`;
   });
 
   /* ---------------- 6. EDA ---------------- */
@@ -214,50 +216,6 @@
   const deadMax = [...PY].sort((a, b) => b.deaths - a.deaths)[0];
   U.el('ntOut').innerHTML = `ค่าผิดปกติเป็น <b>เหตุการณ์จริงที่รุนแรง</b> ไม่ใช่ข้อมูลผิดพลาด (ตรงกับยอดรวมในไฟล์ต้นทาง) จึง <b>เก็บไว้</b> และใช้เป็นสัญญาณเตือน · มาจากภาคใต้ ${outReg['ภาคใต้'] || 0} ครั้ง ภาคเหนือ ${outReg['ภาคเหนือ'] || 0} ครั้ง · ผู้เสียชีวิตสูงสุดในจังหวัด-ปีเดียว: <b>${deadMax.province} ${deadMax.year_be}</b> (${deadMax.deaths} คน = ${(deadMax.deaths / D.yearly.find(r => r.year_be === deadMax.year_be).deaths * 100).toFixed(0)}% ของทั้งปี)`;
 
-  /* ---------------- 7. Quality ---------------- */
-  U.el('tblSource').innerHTML = `<thead><tr><th>ปี</th><th class="l">ไฟล์ / ชีต</th><th class="l">ความละเอียดต้นทาง</th><th>แถวดิบ</th><th>แถวที่ใช้</th><th>ตัดออก</th><th>จังหวัด</th><th>ผู้ได้รับผลกระทบ (คำนวณ)</th><th>ยอดในไฟล์</th><th class="l">ผลกระทบยอด</th><th class="l">ตรวจรายจังหวัด</th><th class="l">สูตรพื้นที่เกษตร</th></tr></thead><tbody>` +
-    D.sources.map(s => `<tr><td>${s.year_be}</td><td class="l">${U.esc(s.file_name)}<br><span class="muted small">${U.esc(s.sheet_name)}</span></td><td class="l">${U.esc(s.granularity)}</td>
-      <td>${U.fmt(s.raw_rows)}</td><td>${U.fmt(s.detail_rows)}</td><td>${U.fmt(s.removed_rows)}</td><td>${s.provinces}</td><td>${U.fmt(+s.calc_people)}</td>
-      <td>${s.official_people != null ? U.fmt(+s.official_people) : '–'}</td>
-      <td class="l" style="white-space:normal;min-width:180px"><span class="${String(s.status).includes('100%') ? 'ok-pill' : 'warn-pill'}" style="white-space:normal">${U.esc(s.status)}</span></td>
-      <td class="l small">${U.esc(s.province_check)}</td><td class="l small">${U.esc(s.agri_formula)}</td></tr>`).join('') + '</tbody>';
-
-  const FLAG = {
-    PEOPLE_MISSING: ['จำนวนคนขาดหาย', 'มีครัวเรือนแต่จำนวนคน = 0', '#dc3c3d'],
-    HH_GT_PEOPLE: ['ครัวเรือน > คน', 'ขัดแย้งทางตรรกะ – คนน่าจะรายงานไม่ครบ', '#f18a59'],
-    PPH_EXTREME: ['คน/ครัวเรือนผิดปกติ', 'มากกว่า 6 คนต่อครัวเรือน', '#fbb315'],
-    NO_HUMAN_IMPACT: ['ไม่มีผลกระทบต่อคน', 'มีบันทึกเหตุแต่คน/ครัวเรือน = 0', '#8a93a6']
-  };
-  const fc = D.flags.reduce((a, f) => (a[f.flag_type] = (a[f.flag_type] || 0) + 1, a), {});
-  U.el('flagSummary').innerHTML = Object.entries(FLAG).map(([k, [t, d, c]]) =>
-    `<div class="flag-box" style="border-left:4px solid ${c}"><div class="n">${fc[k] || 0}</div><div class="t">${t}</div><div class="d">${d}</div></div>`).join('');
-  const missingHH = U.sum(D.flags.filter(f => f.flag_type === 'PEOPLE_MISSING').map(f => (pv[f.province + '|' + f.year_be] || {}).affected_households || 0));
-  const pphMedCalc = () => U.quantile(PY.filter(r => r.affected_people > 0 && r.affected_households > 0 && r.affected_people >= r.affected_households).map(r => r.affected_people / r.affected_households), .5);
-  const pphMed = pphMedCalc();
-  // การวิเคราะห์ความไว: เติมจำนวนคนที่ขาดหาย แล้วดูว่า Top 10 เปลี่ยนหรือไม่
-  const adj = {};
-  PY.forEach(r => { const est = r.affected_people === 0 && r.affected_households > 0 ? r.affected_households * pphMed : r.affected_people; adj[r.province] = (adj[r.province] || 0) + est; });
-  const adjTop = Object.entries(adj).sort((a, b) => b[1] - a[1]).slice(0, 10).map(e => e[0]);
-  const top10Names = top10.map(r => r.province);
-  const sameSet = adjTop.every(p => top10Names.includes(p));
-  const sameOrder = adjTop.every((p, i) => p === top10Names[i]);
-  const topMsg = sameOrder ? 'ลำดับ Top 10 ไม่เปลี่ยน' : sameSet ? 'รายชื่อ Top 10 เหมือนเดิม (สลับลำดับบางจังหวัด)' : `Top 10 เปลี่ยน: ${adjTop.filter(p => !top10Names.includes(p)).join(', ')} เข้ามาแทน`;
-  U.el('ntFlag').innerHTML = `จาก ${PY.length} จังหวัด-ปี มี ${D.flags.filter(f => f.flag_type !== 'NO_HUMAN_IMPACT').length} รายการที่ตัวเลขคน/ครัวเรือนไม่สอดคล้อง (${(D.flags.filter(f => f.flag_type !== 'NO_HUMAN_IMPACT').length / PY.length * 100).toFixed(0)}%) · <b>การจัดการ:</b> คงค่าที่หน่วยงานเผยแพร่ (ยอดรวมตรงกับไฟล์ 100%) แต่ติดธงไว้ · การวิเคราะห์ความไว: หากประมาณจำนวนคนที่ขาดหายด้วยครัวเรือน × มัธยฐาน ${pphMed.toFixed(2)} คน/ครัวเรือน ผู้ได้รับผลกระทบรวมจะเพิ่มขึ้นราว <b>${U.short(missingHH * pphMed)}</b> คน (${(missingHH * pphMed / totals.people * 100).toFixed(1)}%) – ${topMsg}`;
-
-  const drawFlags = (type) => {
-    const rows = D.flags.filter(f => type === 'all' || f.flag_type === type);
-    U.el('tblFlags').innerHTML = `<thead><tr><th>ปี</th><th class="l">จังหวัด</th><th class="l">ประเภท</th><th class="l">รายละเอียด</th></tr></thead><tbody>` +
-      rows.map(f => `<tr><td>${f.year_be}</td><td class="l">${U.esc(f.province)}</td><td class="l"><span class="${f.severity === 'สูง' ? 'warn-pill' : 'info-pill'}">${FLAG[f.flag_type] ? FLAG[f.flag_type][0] : f.flag_type}</span></td><td class="l small" style="white-space:normal">${U.esc(f.detail)}</td></tr>`).join('') + '</tbody>';
-  };
-  U.el('flagFilter').innerHTML = `<button class="chip active" data-f="all">ทั้งหมด (${D.flags.length})</button>` +
-    Object.entries(FLAG).map(([k, [t]]) => `<button class="chip" data-f="${k}">${t} (${fc[k] || 0})</button>`).join('');
-  U.el('flagFilter').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    U.el('flagFilter').querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === b));
-    drawFlags(b.dataset.f);
-  });
-  drawFlags('all');
-
-  /* ---------------- 8. Recommendations ---------------- */
+  /* ---------------- 7. Recommendations ---------------- */
   U.el('recGrid').innerHTML = D.recs.map(r => `<article class="rec"><div class="ico" aria-hidden="true">${U.esc(r.icon)}</div><h3>${U.esc(r.title)}</h3><p>${U.esc(r.body)}</p>${r.target ? `<div class="target">🎯 ${U.esc(r.target)}</div>` : ''}</article>`).join('');
 })();

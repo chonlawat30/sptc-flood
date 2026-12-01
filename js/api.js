@@ -27,14 +27,12 @@ const API = (() => {
   /** โหลดทุกชุดข้อมูลที่หน้าเว็บใช้แบบขนาน */
   async function loadAll() {
     const t0 = performance.now();
-    const [yearly, cumulative, regionYear, provYear, provinces, sources, flags, recs] = await Promise.all([
+    const [yearly, cumulative, regionYear, provYear, provinces, recs] = await Promise.all([
       select('v_yearly_summary', '*', [['year_be', true]]),
       select('v_province_cumulative', '*', [['affected_people', false]]),
       select('v_region_year', '*', [['year_be', true]]),
       select('v_province_year_map', '*', [['year_be', true], ['province', true]]),
       select('provinces', 'province_code,name_th,name_en,region,lat,lon,area_sqkm,geom', [['province_code', true]]),
-      select('source_files', '*', [['year_be', true]]),
-      select('data_quality_flags', '*', [['year_be', true], ['province', true]]),
       select('recommendations', '*', [['id', true]])
     ]);
     // PostgREST ส่ง numeric เป็น string → แปลงเป็นตัวเลข
@@ -44,8 +42,8 @@ const API = (() => {
     numify(cumulative, [...M, 'years_flooded', 'years_with_people', 'rank_people']);
     numify(regionYear, M); numify(provYear, M);
     numify(provinces, ['lat', 'lon', 'area_sqkm']);
-    const rowCount = [yearly, cumulative, regionYear, provYear, provinces, sources, flags, recs].reduce((s, a) => s + a.length, 0);
-    return { yearly, cumulative, regionYear, provYear, provinces, sources, flags, recs,
+    const rowCount = [yearly, cumulative, regionYear, provYear, provinces, recs].reduce((s, a) => s + a.length, 0);
+    return { yearly, cumulative, regionYear, provYear, provinces, recs,
              meta: { ms: Math.round(performance.now() - t0), rowCount, at: new Date() } };
   }
 
