@@ -4,7 +4,8 @@
    ===================================================================== */
 (async function main() {
   const status = U.el('dbStatus');
-  const setStatus = (cls, text, sub) => { status.className = 'db-status ' + cls; U.el('dbStatusText').textContent = text; U.el('dbStatusSub').textContent = sub; };
+  const setStatus = (cls, text, sub) => { status.className = 'db-status ' + cls; U.el('dbStatusText').textContent = text; U.el('dbStatusSub').textContent = sub;
+    const mini = U.el('miniStatus'); if (mini) { mini.className = 'mini-status ' + cls; mini.title = text + ' · ' + sub; } };
 
   let D;
   try {

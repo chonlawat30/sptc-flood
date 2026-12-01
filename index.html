@@ -19,7 +19,7 @@
 <body>
 
   <!-- ============ HEADER ============ -->
-  <header class="hero">
+  <header class="hero" id="top">
     <div class="wrap hero-inner">
       <div class="hero-text">
         <p class="eyebrow">ศูนย์ข้อมูลสาธารณภัย · รายงานวิเคราะห์อุทกภัย</p>
@@ -34,7 +34,14 @@
         </div>
       </div>
     </div>
-    <nav class="tabs wrap" aria-label="เมนูส่วนต่าง ๆ">
+
+  </header>
+
+  <!-- ============ STICKY BAR (หัว + เมนู ติดด้านบนตลอด) ============ -->
+  <div class="sticky-bar" id="stickyBar">
+    <div class="wrap bar-inner">
+      <a class="brand" href="#top" aria-label="กลับด้านบน">🌊 <span>Flood Risk <b>2562–2568</b></span></a>
+      <nav class="tabs" id="mainNav" aria-label="เมนูส่วนต่าง ๆ">
       <a href="#overview">ภาพรวม</a>
       <a href="#map">แผนที่เสี่ยงภัย</a>
       <a href="#trend">แนวโน้ม 7 ปี</a>
@@ -42,8 +49,10 @@
       <a href="#hotspot">จังหวัดเสี่ยงซ้ำซาก</a>
       <a href="#eda">สำรวจข้อมูล</a>
       <a href="#recommend">ข้อเสนอแนะ</a>
-    </nav>
-  </header>
+      </nav>
+      <span class="mini-status" id="miniStatus" title="สถานะฐานข้อมูล"><i></i>Supabase</span>
+    </div>
+  </div>
 
   <!-- Error / setup banner -->
   <div class="wrap"><div id="errorBox" class="error-box" hidden></div></div>
@@ -211,6 +220,7 @@
   <script src="js/api.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/map.js"></script>
+  <script src="js/nav.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
