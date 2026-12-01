@@ -38,11 +38,12 @@ flood-dashboard/
 │   └── processed/              ← master_dataset.csv, source_reconciliation.csv, data_quality_flags.csv
 ├── scripts/
 │   ├── etl.py                  ← สกัด–ทำความสะอาด–ยุบรวม–กระทบยอด (Python/pandas)
+│   ├── requirements.txt        ← ไลบรารี Python สำหรับ ETL
 │   ├── regions.py              ← 77 จังหวัด → 5 ภูมิภาค
 │   ├── build_sql.py            ← สร้างไฟล์ seed SQL จากผล ETL
 │   └── recommendations.json    ← ข้อความข้อเสนอแนะ (นำเข้าฐานข้อมูล)
 ├── docs/analysis_summary.md    ← สรุปผลวิเคราะห์
-├── vercel.json · .vercelignore · .gitignore · requirements.txt
+├── vercel.json · .vercelignore · .gitignore
 ```
 
 ---
@@ -156,7 +157,7 @@ python -m http.server 8000
 สร้างข้อมูลใหม่ทั้งหมดได้ด้วย:
 
 ```bash
-pip install -r requirements.txt
+pip install -r scripts/requirements.txt
 python scripts/etl.py        # → data/processed/*.csv
 python scripts/build_sql.py  # → supabase/02_seed_provinces.sql, 03_seed_data.sql
 ```
