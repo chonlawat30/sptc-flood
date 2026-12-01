@@ -151,6 +151,9 @@
   U.el('heatTable').addEventListener('mouseleave', () => tip.hidden = true);
 
   /* ---------------- 5. Map ---------------- */
+  // ถ้าแผนที่มีปัญหา ให้แจ้งในกรอบแผนที่ แล้วแสดงส่วนอื่นต่อได้ตามปกติ
+  try {
+  if (!window.L) throw new Error('โหลดไลบรารีแผนที่ (Leaflet) ไม่สำเร็จ – เครือข่ายอาจบล็อก cdn.jsdelivr.net');
   FloodMap.init(D.provinces);
   const mapValues = (y) => {
     const o = {};
@@ -179,6 +182,11 @@
       <p class="small muted" style="margin-top:8px">สีแท่ง = ระดับความรุนแรงของปีนั้น</p>
       <p class="small muted" style="margin-top:4px">สะสม: <b>${U.fmt(c.affected_people)}</b> คน · ${U.fmt(c.affected_households)} ครัวเรือน · เสียชีวิต ${U.fmt(c.deaths)} คน · เกษตร ${U.fmt(c.agri_damage_rai)} ไร่</p>`;
   });
+  } catch (err) {
+    console.error('Map error:', err);
+    U.el('leafletMap').innerHTML = `<div style="padding:24px;color:#7d1d1d;background:#fff4f4;border-radius:12px;height:100%;box-sizing:border-box">
+      <b>แสดงแผนที่ไม่สำเร็จ</b><br><span style="font-size:14px">${U.esc(err.message)}</span></div>`;
+  }
 
   /* ---------------- 6. EDA ---------------- */
   const PY = D.provYear; // หน่วยวิเคราะห์ = จังหวัด × ปี
