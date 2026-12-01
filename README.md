@@ -32,7 +32,8 @@ flood-dashboard/
 ├── supabase/
 │   ├── 01_schema.sql           ← ตาราง, View, RLS, สิทธิ์
 │   ├── 02_seed_provinces.sql   ← 77 จังหวัด + ภูมิภาค + ขอบเขตจังหวัด (GeoJSON)
-│   └── 03_seed_data.sql        ← Master Dataset + ผลกระทบยอด + ธงคุณภาพ + ข้อเสนอแนะ
+│   ├── 03_seed_data.sql        ← Master Dataset + ผลกระทบยอด + ธงคุณภาพ + ข้อเสนอแนะ
+│   └── 04_improve_relations.sql ← Foreign Key ครบทุกตาราง + ตารางเชื่อม M:N
 ├── data/
 │   ├── raw/                    ← ไฟล์ต้นฉบับ GD027 ปี 2562–2568 (7 ไฟล์)
 │   └── processed/              ← master_dataset.csv, source_reconciliation.csv, data_quality_flags.csv
@@ -57,6 +58,7 @@ flood-dashboard/
    1. `supabase/01_schema.sql`
    2. `supabase/02_seed_provinces.sql`
    3. `supabase/03_seed_data.sql`
+   4. `supabase/04_improve_relations.sql` (ความสัมพันธ์ครบทุกตาราง + ตารางเชื่อม `recommendation_provinces`)
 4. ตรวจสอบ: รันคำสั่งนี้ใน SQL Editor ควรได้ 7 แถว และผลรวมผู้ได้รับผลกระทบ = **23,523,148**
    ```sql
    select * from v_yearly_summary;
