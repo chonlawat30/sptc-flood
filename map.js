@@ -22,10 +22,27 @@ const FloodMap = (() => {
 
   function init(provinces) {
     map = L.map('leafletMap', { zoomSnap: .25, minZoom: 5, maxZoom: 10, scrollWheelZoom: false, attributionControl: true });
-    // พื้นหลัง: แผนที่ประเทศไทย (OpenStreetMap / CARTO) แบบเดียว
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO | ขอบเขตจังหวัด: OpenGISData-Thailand', subdomains: 'abcd'
-    }).addTo(map);
+    // พื้นหลัง: แผนที่ประเทศไทย (OpenStreetMap) แบบเดียว
+    // ถ้าเครือข่ายบล็อกเซิร์ฟเวอร์ภาพแผนที่ตัวแรก จะสลับไปตัวถัดไปให้อัตโนมัติ
+    const SRC = ' | ขอบเขตจังหวัด: OpenGISData-Thailand';
+    const TILE_SOURCES = [
+      ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; ผู้ร่วมพัฒนา OpenStreetMap' + SRC }],
+      ['https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO' + SRC, subdomains: 'abcd' }],
+      ['https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap, HOT' + SRC, subdomains: 'abc' }]
+    ];
+    let tiles = null, idx = 0, errors = 0, loaded = 0;
+    const useTiles = (i) => {
+      if (tiles) map.removeLayer(tiles);
+      errors = 0; loaded = 0; idx = i;
+      tiles = L.tileLayer(TILE_SOURCES[i][0], { maxZoom: 19, ...TILE_SOURCES[i][1] });
+      tiles.on('tileload', () => { loaded++; });
+      tiles.on('tileerror', () => {
+        errors++;
+        if (loaded === 0 && errors >= 4 && idx + 1 < TILE_SOURCES.length) useTiles(idx + 1);
+      });
+      tiles.addTo(map);
+    };
+    useTiles(0);
 
     const fc = { type: 'FeatureCollection', features: provinces.map(p => ({
       type: 'Feature', geometry: typeof p.geom === 'string' ? JSON.parse(p.geom) : p.geom,
